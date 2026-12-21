@@ -8,6 +8,7 @@ constexpr int ROCK = 0;
 constexpr int PAPER = 1;
 constexpr int SCISSORS = 2;
 constexpr int SIZE = 3;
+constexpr int ROUNDS = 100000;
 
 // table for tie, loss, and win scenario (3x3)
 // rock, paper, scissros, in that order
@@ -26,7 +27,7 @@ int payoff (int myturn, int theirturn) {
 }
 
 // randomly generated move
-int sample_action (const std:: array<double, SIZE>& probs, double r) {\
+int sample_action (const std:: array<double, SIZE>& probs, double r) {
     // probs contains the probability range of playing rock, paper, or scissors
     double rock_highestprob = probs[ROCK];
     double paper_highestprob = probs[ROCK] + probs[PAPER];
@@ -50,10 +51,24 @@ int main() {
     std::mt19937 rng(42);
     // random value from 0 to 1
     std::uniform_real_distribution<double> dist(0.0, 1.0);
-    double r = dist(rng);
     // instantiate probs array
-    std::array<double, SIZE> probs = {0.5, 0.3, 0.2};
-    std::cout << payoff(ROCK, sample_action(probs, r));
-    return 0;
+    std::array<double, SIZE> probs1 = {0.5, 0.3, 0.2};
+    std::array<double, SIZE> probs2 = {0.2, 0.4, 0.4};
+    // keep running total
+    double total = 0.0;
+    for (int i = 0; i < ROUNDS; i++)
+    {
+        // rng probabilities for each player
+        double rp1 = dist(rng);
+        double rp2 = dist(rng);
+        // each player makes a different move
+        int movep1 = sample_action(probs1, rp1);
+        int movep2 = sample_action(probs2, rp2);
+        
+        // payoff calculation per round
+        total += PAYOFF[movep1][movep2];
+    }
+    std::cout << total/ROUNDS;
+    
 }
 
