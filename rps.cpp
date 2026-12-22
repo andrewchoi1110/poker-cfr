@@ -66,36 +66,79 @@ std::array<double, SIZE> get_regrets (int my_move, int their_move) {
     }
     return regrets;
 }
-
+// return probabilities for next move
+std::array<double, SIZE> get_strategy (const std::array<double, SIZE>& regret_sum)
+{
+    std::array<double, SIZE> newregretsum = {};
+    // regret_sum holds total regrets for rock, paper, and scissors
+    double total = 0.0;
+    for (int i = 0; i < SIZE; i++)
+    {
+        // for any negative regrets, change regret to 0 because what you played is better than what you could have played
+        if (regret_sum[i] < 0)
+        {
+            newregretsum[i] = 0;
+        }
+        else
+        {
+            newregretsum[i] = regret_sum[i];
+        }
+        total += newregretsum[i];
+    }
+    
+    for (int j = 0; j < SIZE; j++)
+    {
+        if (total > 0)
+        {
+            newregretsum[j] = newregretsum[j]/total;
+        }
+        else
+        {
+            newregretsum[j] = 1.0/3.0;
+        }
+    }
+    return newregretsum;
+}
 
 
 int main() {
     std::mt19937 rng(42);
     // random value from 0 to 1
     std::uniform_real_distribution<double> dist(0.0, 1.0);
-    // instantiate probs array
+    // instantiate probs array for myself
     std::array<double, SIZE> probs1 = {0.5, 0.3, 0.2};
-    std::array<double, SIZE> probs2 = {0.2, 0.4, 0.4};
+    // instantiate array of opponent for regret
+    std::array<double, SIZE> regret_sum= {};
     // keep running total
     std::array<double, SIZE> regrets = {};
-    for (int i = 0; i < 2; i++)
+    for (int i = 0; i < ROUNDS; i++)
     {
+        // probabilities for next move 
+        std::array<double, SIZE> probs2 = get_strategy(regret_sum);
+
         // rng probabilities for each player
         double rp1 = dist(rng);
         double rp2 = dist(rng);
+        
+        
         // each player makes a different move
         int movep1 = sample_action(probs1, rp1);
         int movep2 = sample_action(probs2, rp2);
         
-        regrets = get_regrets(movep1, movep2);
+        // calculate regrets
+        regrets = get_regrets(movep2, movep1);
+       
+        // recalculate probabilities based on regrets of opponent's move
         for (int move = 0; move < SIZE; move++)
         {
-            std::cout << regrets[move] << " ";
+            regret_sum[move] += regrets[move];
         }
-      
-    }
-    
 
+    }
+
+    std::array<double, SIZE> learned = get_strategy(regret_sum);
+    std::cout << learned[ROCK] << " " << learned[PAPER] << " " << learned[SCISSORS] << "\n";
+    
 
 }
 
