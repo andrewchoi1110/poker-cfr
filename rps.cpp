@@ -105,16 +105,21 @@ int main() {
     std::mt19937 rng(42);
     // random value from 0 to 1
     std::uniform_real_distribution<double> dist(0.0, 1.0);
-    // instantiate probs array for myself
-    std::array<double, SIZE> probs1 = {0.5, 0.3, 0.2};
-    // instantiate array of opponent for regret
+    // instantiate array of regret for opponent1
+    std::array<double, SIZE> regret_sum1 = {};
+    // instantiate array of opponent2 for regret
     std::array<double, SIZE> regret_sum= {};
     // keep running total
     std::array<double, SIZE> regrets = {};
+    std::array<double, SIZE> regrets1 = {};
+    // running total for each hand to calculate average
+    std::array<double, SIZE> runningtotalhands = {};
+
     for (int i = 0; i < ROUNDS; i++)
     {
         // probabilities for next move 
         std::array<double, SIZE> probs2 = get_strategy(regret_sum);
+        std::array<double, SIZE> probs1 = get_strategy(regret_sum1);
 
         // rng probabilities for each player
         double rp1 = dist(rng);
@@ -127,17 +132,23 @@ int main() {
         
         // calculate regrets
         regrets = get_regrets(movep2, movep1);
+        regrets1 = get_regrets(movep1, movep2);
        
         // recalculate probabilities based on regrets of opponent's move
         for (int move = 0; move < SIZE; move++)
         {
             regret_sum[move] += regrets[move];
+            regret_sum1[move] += regrets1[move];
+            runningtotalhands[move] += probs1[move];
         }
 
     }
 
     std::array<double, SIZE> learned = get_strategy(regret_sum);
+    std::array<double, SIZE> learned1 = get_strategy(regret_sum1);
     std::cout << learned[ROCK] << " " << learned[PAPER] << " " << learned[SCISSORS] << "\n";
+    std::cout << learned1[ROCK] << " " << learned1[PAPER] << " " << learned1[SCISSORS] << "\n";
+    std::cout << runningtotalhands[ROCK]/ROUNDS << " " << runningtotalhands[PAPER]/ROUNDS << " " << runningtotalhands[SCISSORS]/ROUNDS << "\n";
     
 
 }
