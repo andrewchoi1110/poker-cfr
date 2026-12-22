@@ -45,6 +45,28 @@ int sample_action (const std:: array<double, SIZE>& probs, double r) {
     }
 }
 
+// calculate regret of playing current hand vs other hands
+// regrets = what I would have earned - what I actually earned
+std::array<double, SIZE> get_regrets (int my_move, int their_move) {
+    // rock, paper, scissors
+    std::array<double, SIZE> regrets = {};
+    int accearned = payoff(my_move, their_move);
+    int indexmove = my_move;
+    for (int i = 0; i < SIZE; i++) 
+    {
+        if (i == indexmove)
+        {
+            regrets[my_move] = 0;
+            continue;
+        }
+        else
+        {
+            regrets[i] = PAYOFF[i][their_move] - accearned;
+        }
+    }
+    return regrets;
+}
+
 
 
 int main() {
@@ -55,8 +77,8 @@ int main() {
     std::array<double, SIZE> probs1 = {0.5, 0.3, 0.2};
     std::array<double, SIZE> probs2 = {0.2, 0.4, 0.4};
     // keep running total
-    double total = 0.0;
-    for (int i = 0; i < ROUNDS; i++)
+    std::array<double, SIZE> regrets = {};
+    for (int i = 0; i < 2; i++)
     {
         // rng probabilities for each player
         double rp1 = dist(rng);
@@ -65,10 +87,15 @@ int main() {
         int movep1 = sample_action(probs1, rp1);
         int movep2 = sample_action(probs2, rp2);
         
-        // payoff calculation per round
-        total += PAYOFF[movep1][movep2];
+        regrets = get_regrets(movep1, movep2);
+        for (int move = 0; move < SIZE; move++)
+        {
+            std::cout << regrets[move] << " ";
+        }
+      
     }
-    std::cout << total/ROUNDS;
     
+
+
 }
 
