@@ -11,6 +11,7 @@ constexpr int KING = 2;
 constexpr int PLAYER1 = 0;
 constexpr int PLAYER2 = 1;
 constexpr int NUM_ACTIONS = 2;
+constexpr int ITERATIONS = 100000;
 
 struct Node {
     std::array<double, NUM_ACTIONS> regret_sum = {};
@@ -202,10 +203,27 @@ double cfr (const std::array<int, 2>& cards, const std::string& history, double 
 }
 
 int main () {
-    cfr({KING, QUEEN}, "", 1.0, 1.0);
+    // train on all six deals, many times
+    for (int i = 0; i < ITERATIONS; i++)
+    {
+        for (int card1 = JACK; card1 <= KING; card1++)
+        {
+            for (int card2 = JACK; card2 <= KING; card2++)
+            {
+                // both players can't hold the same card
+                if (card1 != card2)
+                {
+                    cfr({card1, card2}, "", 1.0, 1.0);
+                }
+            }
+        }
+    }
+
+    // print the average strategy for each situation
     for (const auto& [key, node] : nodes)
     {
-        std::cout << key << ": " << node.regret_sum[0] << " " << node.regret_sum[1] << "\n";
+        std::array<double, NUM_ACTIONS> average = get_strategy(node.strategy_sum);
+        std::cout << key << ": pass " << average[0] << ", bet " << average[1] << "\n";
     }
 }
 
